@@ -7,6 +7,7 @@ import {
   Typography,
 } from "@mui/material";
 import React, { useEffect, useRef, useState } from "react";
+import instance from "../../api/axiosInstance";
 import Search from "../Search";
 import MuscleTab from "./MuscleTab";
 import WorkoutList from "./WorkoutList";
@@ -15,6 +16,7 @@ export default function WorkoutAddButton() {
   const [open, setOpen] = useState(false);
   const [muscleValue, setMuscleValue] = useState(0);
   const [searchValue, setSearch] = useState("");
+  const [checkedWokrouts, setCheckedWorkouts] = useState<number[]>([]);
 
   const handleOpen = () => {
     setOpen(true);
@@ -24,6 +26,22 @@ export default function WorkoutAddButton() {
     setOpen(false);
     setMuscleValue(0);
     setSearch("");
+  };
+
+  const handleOnclickPostWorkouts = () => {
+    handleClose();
+    instance
+      .post("record", {
+        workoutIds: checkedWokrouts,
+      })
+      .then(function (response) {
+        console.log(response);
+      })
+      .catch(function (error) {
+        console.log(error);
+      });
+
+    setCheckedWorkouts([]);
   };
 
   const handleChangeMuscleValue = (
@@ -65,11 +83,18 @@ export default function WorkoutAddButton() {
         </DialogTitle>
 
         <DialogContent ref={workoutView}>
-          <WorkoutList muscleValue={muscleValue} searchValue={searchValue} />
+          <WorkoutList
+            muscleValue={muscleValue}
+            searchValue={searchValue}
+            checkedWorkouts={checkedWokrouts}
+            setCheckedWorkouts={setCheckedWorkouts}
+          />
         </DialogContent>
 
         <DialogActions>
-          <Button size="large">확인</Button>
+          <Button onClick={handleOnclickPostWorkouts} size="large">
+            확인
+          </Button>
 
           <Button onClick={handleClose} color="inherit" size="large">
             취소

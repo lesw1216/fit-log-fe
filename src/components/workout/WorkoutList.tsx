@@ -6,31 +6,43 @@ import {
   ListItemIcon,
   ListItemText,
 } from "@mui/material";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import instance from "../../api/axiosInstance";
 import { Workout } from "../../models/Workout";
 
 interface Props {
   muscleValue: number;
   searchValue: string;
+  checkedWorkouts: number[];
+  setCheckedWorkouts: React.Dispatch<React.SetStateAction<number[]>>;
 }
 
-export default function WorkoutList({ muscleValue, searchValue }: Props) {
-  const [checked, setChecked] = useState([0]);
+export default function WorkoutList({
+  muscleValue,
+  searchValue,
+  checkedWorkouts,
+  setCheckedWorkouts,
+}: Props) {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [filterdWorkouts, setFilteredWorkouts] = useState<Workout[]>([]);
 
   const handleToggle = (workoutId: number) => () => {
-    const currentIndex = checked.indexOf(workoutId);
-    const newChecked = [...checked];
+    const currentIndex = checkedWorkouts.indexOf(workoutId);
+    const newChecked = [...checkedWorkouts];
 
+    /**
+     * if 존재하지 않는 경우
+     *  workoutId push
+     * else 존재하는 경우
+     *  workoutId 제거
+     */
     if (currentIndex === -1) {
       newChecked.push(workoutId);
     } else {
       newChecked.splice(currentIndex, 1);
     }
 
-    setChecked(newChecked);
+    setCheckedWorkouts(newChecked);
   };
 
   const getWorkout = async () => {
@@ -55,8 +67,8 @@ export default function WorkoutList({ muscleValue, searchValue }: Props) {
       const nameMatch: boolean = workout.name.includes(searchValue);
 
       return muscleMatch && nameMatch;
-    })
-  }
+    });
+  };
 
   useEffect(() => {
     setFilteredWorkouts(filterWorkouts());
@@ -85,7 +97,7 @@ export default function WorkoutList({ muscleValue, searchValue }: Props) {
         >
           <Checkbox
             edge="start"
-            checked={checked.includes(workout.id)}
+            checked={checkedWorkouts.includes(workout.id)}
             tabIndex={-1}
             disableRipple
             size="small"

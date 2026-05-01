@@ -1,14 +1,13 @@
+import { Box, Stack } from "@mui/material";
 import { Outlet } from "react-router-dom";
 import Header from "./components/Header";
-import { Stack } from "@mui/material";
 
 function App() {
   return (
     <>
-      <Stack spacing={2}>
-          <Header />
-          <Outlet></Outlet>
-      </Stack>
+      <Header />
+      <Box sx={[(theme) => theme.mixins.toolbar]}></Box>
+      <Outlet />
     </>
   );
 }
